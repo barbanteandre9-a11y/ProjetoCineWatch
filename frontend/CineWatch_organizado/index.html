@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CineWatch</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Tela 3: Login -->
+<section id="login" class="auth hide">
+  <form class="form" onsubmit="return false">
+    <div class="brand">CineWatch</div>
+    <label>E-mail<input type="email" placeholder="voce@email.com" autocomplete="email"></label>
+    <label>Senha<input id="pw1" type="password" autocomplete="current-password"><button type="button" class="eye" aria-label="Mostrar senha" data-eye="pw1">👁</button></label>
+    <button class="btn" onclick="go('dash')">Iniciar Sessão</button>
+    <div class="alt">Ainda não tem uma conta cadastrada? <a onclick="go('register')">Realize o cadastro.</a></div>
+  </form>
+</section>
+
+<!-- Tela 4: Registro -->
+<section id="register" class="auth hide">
+  <form class="form" onsubmit="return false">
+    <div class="brand">CineWatch</div>
+    <h2>Criar nova conta</h2>
+    <label>Nome<input type="text" autocomplete="name"></label>
+    <label>E-mail<input type="email" autocomplete="email"></label>
+    <label>Senha<input id="pw2" type="password" autocomplete="new-password"><button type="button" class="eye" aria-label="Mostrar senha" data-eye="pw2">👁</button></label>
+    <label>Confirmar Senha<input id="pw3" type="password" autocomplete="new-password"><button type="button" class="eye" aria-label="Mostrar senha" data-eye="pw3">👁</button></label>
+    <button class="btn" onclick="go('dash')">Registrar</button>
+    <div class="alt">Já possui uma conta? <a onclick="go('login')">Iniciar sessão</a></div>
+  </form>
+</section>
+
+<!-- Tela 1: Dashboard -->
+<section id="dash">
+  <nav class="nav">
+    <span class="logo">CineWatch</span>
+    <button class="pill on" data-f="all">Watchlist</button>
+    <button class="pill" data-f="seen">Já Vistos</button>
+    <button class="pill" data-f="pend">Filmes</button>
+    <button class="pill" id="openAdd">Adicionar</button>
+    <span class="user">UserName <span class="avatar"></span></span>
+  </nav>
+  <div class="wrap">
+    <div class="head"><h1>Minha Lista:</h1><input class="search" id="q" placeholder="Buscar filmes para adicionar…" aria-label="Buscar"></div>
+    <div class="grid" id="grid"></div>
+    <p style="margin-top:30px"><a style="color:var(--mute);cursor:pointer" onclick="go('login')">Sair</a></p>
+  </div>
+</section>
+
+<!-- Tela 2: Modal de adição -->
+<div id="addM" class="ov hide"><div class="box add" role="dialog" aria-label="Adicionar filme">
+  <button class="x" data-close aria-label="Fechar">×</button>
+  <h2 style="margin:0;font-weight:400">Qual filme deseja adicionar?</h2>
+  <input id="aq" placeholder="Digite o nome do filme…">
+  <div id="res"></div>
+</div></div>
+
+<!-- Tela 5: Modal de detalhes -->
+<div id="detM" class="ov hide"><div class="box det" role="dialog" aria-label="Detalhes do filme">
+  <button class="x" data-close aria-label="Fechar">×</button>
+  <div class="pic" id="dPic"></div>
+  <div class="inf">
+    <h1 id="dT"></h1><p class="sub" id="dS"></p>
+    <p id="dSyn"></p>
+    <p><b>Diretor:</b> <span id="dDir"></span></p>
+    <p><b>Elenco principal:</b> <span id="dCast"></span></p>
+    <div class="acts"><button class="btn" id="dTog"></button><button class="rm" id="dRm">Remover da Watchlist</button></div>
+  </div>
+</div></div>
+
+    <script src="js/app.js" defer></script>
+</body>
+</html>
