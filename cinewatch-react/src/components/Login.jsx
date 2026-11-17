@@ -1,14 +1,25 @@
 import { useState } from 'react'
 import PasswordInput from './PasswordInput.jsx'
+import { autenticarUsuario } from '../services/api.js'
 
 export default function Login({ onLogin, onGoRegister }) {
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
+  const [erro, setErro] = useState('')
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    // TODO (André): validar com a API
-    onLogin({ email, senha })
+    setErro('') 
+    try {
+      const usuarioLogado = await autenticarUsuario(email, senha)
+    
+      onLogin(usuarioLogado)
+      
+    } catch (err) {
+      console.error("Falha no login:", err)
+      setErro('E-mail ou senha inválidos. Verifique seus dados.')
+    } finally {
+    }
   }
 
   return (
@@ -31,6 +42,7 @@ export default function Login({ onLogin, onGoRegister }) {
           onChange={e => setSenha(e.target.value)}
           autoComplete="current-password"
         />
+        {erro && <div className="error">{erro}</div>}
         <button className="btn" type="submit">Iniciar Sessão</button>
         <div className="alt">
           Ainda não tem uma conta cadastrada?{' '}

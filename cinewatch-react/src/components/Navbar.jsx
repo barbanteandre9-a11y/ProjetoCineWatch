@@ -10,7 +10,7 @@ export default function Navbar({ filter, onFilter, onOpenAdd, userName }) {
       {pill('all', 'Watchlist')}
       {pill('seen', 'Já Vistos')}
       {pill('pend', 'Filmes')}
-      <button className="pill" onClick={onOpenAdd}>Adicionar</button>
+      <button className="pill add" onClick={onOpenAdd}>Adicionar</button>
       <span className="user">{userName} <span className="avatar"></span></span>
     </nav>
   )

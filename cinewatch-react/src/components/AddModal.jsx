@@ -25,8 +25,8 @@ export default function AddModal({ existingIds, onAdd, onClose }) {
   }
 
   return (
-    <div className="ov" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="box add" role="dialog" aria-label="Adicionar filme">
+    <div className="ov modal-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="box add modal-content" role="dialog" aria-label="Adicionar filme">
         <button className="x" aria-label="Fechar" onClick={onClose}>×</button>
         <h2 style={{ margin: 0, fontWeight: 400 }}>Qual filme deseja adicionar?</h2>
         <input
