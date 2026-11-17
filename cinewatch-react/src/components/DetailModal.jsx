@@ -8,8 +8,8 @@ export default function DetailModal({ movie, onToggleSeen, onRemove, onClose }) 
   }, [onClose])
 
   return (
-    <div className="ov" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="box det" role="dialog" aria-label="Detalhes do filme">
+    <div className="ov modal-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="box det modal-content" role="dialog" aria-label="Detalhes do filme">
         <button className="x" aria-label="Fechar" onClick={onClose}>×</button>
         <div className="pic" style={{ background: movie.c }}>{movie.t}</div>
         <div className="inf">
@@ -22,7 +22,15 @@ export default function DetailModal({ movie, onToggleSeen, onRemove, onClose }) 
             <button className="btn" onClick={onToggleSeen}>
               {movie.v ? 'Mover para Pendentes' : 'Marcar como Visto'}
             </button>
-            <button className="rm" onClick={onRemove}>Remover da Watchlist</button>
+          
+            <button 
+              className="rm-icon-btn" 
+              onClick={onRemove} 
+              aria-label="Remover da Watchlist"
+              title="Remover da Watchlist"
+            >
+              🗑️
+            </button>
           </div>
         </div>
       </div>

@@ -16,6 +16,8 @@ async function request(path, options = {}) {
 export const criarUsuario = (nome, email, senha) =>
   request('/usuarios', { method: 'POST', body: JSON.stringify({ nome, email, senha }) })
 export const buscarUsuario = (id) => request(`/usuarios/${id}`)
+export const autenticarUsuario = (email, senha) =>
+  request('/usuarios/login', { method: 'POST', body: JSON.stringify({ email, senha }) })
 
 // Watchlist (status: "pendente" | "visto")
 export const listarWatchlist = (usuarioId) => request(`/watchlist/usuario/${usuarioId}`)

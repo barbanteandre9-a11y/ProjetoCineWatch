@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import PasswordInput from './PasswordInput.jsx'
+import { criarUsuario } from '../services/api.js'
 
 export default function Register({ onRegister, onGoLogin }) {
   const [nome, setNome] = useState('')
@@ -10,6 +11,7 @@ export default function Register({ onRegister, onGoLogin }) {
   const handleSubmit = (e) => {
     e.preventDefault()
     // TODO (André): chamar criarUsuario() da API
+    criarUsuario(nome, email, senha)
     onRegister({ nome, email, senha })
   }
 
