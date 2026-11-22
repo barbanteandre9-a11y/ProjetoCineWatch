@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { grad, searchDb } from '../data/movies.js'
+import { buscarDetalhesOmdb, buscarFilmesOmdb } from '../services/omdb.js'
 
 export default function AddModal({ existingIds, onAdd, onClose }) {
   const [term, setTerm] = useState('')
+  const [results, setResults] = useState([])
+  const [loading, setLoading] = useState(false)
+  const [addingId, setAddingId] = useState(null)
+  const [error, setError] = useState('')
   const inputRef = useRef(null)
 
   useEffect(() => {
@@ -12,16 +16,43 @@ export default function AddModal({ existingIds, onAdd, onClose }) {
     return () => document.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  const q = term.toLowerCase()
-  const results = q ? searchDb.filter(x => x[1].toLowerCase().includes(q)) : []
+  useEffect(() => {
+    const q = term.trim()
+    if (!q) {
+      setResults([])
+      setError('')
+      return
+    }
 
-  const handleAdd = (x) => {
-    // TODO (André): POST /api/watchlist com { imdbId }
-    onAdd({
-      id: x[0], t: x[1], y: x[2], m: 120, n: 8.0,
-      c: grad(x[3], x[4]), d: '—', e: '—',
-      s: 'Sinopse carregada da OMDb.', v: 0,
-    })
+    const timer = setTimeout(async () => {
+      setLoading(true)
+      setError('')
+      try {
+        const lista = await buscarFilmesOmdb(q)
+        setResults(lista)
+      } catch (err) {
+        console.error(err)
+        setError('Erro ao buscar filmes na OMDb.')
+        setResults([])
+      } finally {
+        setLoading(false)
+      }
+    }, 400)
+
+    return () => clearTimeout(timer)
+  }, [term])
+
+  const handleAdd = async (item) => {
+    setAddingId(item.id)
+    try {
+      const filmeCompleto = await buscarDetalhesOmdb(item.id, 'pendente')
+      await onAdd(filmeCompleto)
+    } catch (err) {
+      console.error(err)
+      setError('Não foi possível carregar os detalhes deste filme.')
+    } finally {
+      setAddingId(null)
+    }
   }
 
   return (
@@ -33,25 +64,35 @@ export default function AddModal({ existingIds, onAdd, onClose }) {
           ref={inputRef}
           placeholder="Digite o nome do filme…"
           value={term}
-          onChange={e => setTerm(e.target.value)}
+          onChange={(e) => setTerm(e.target.value)}
         />
         <div>
-          {results.map(x => {
-            const has = existingIds.includes(x[0])
+          {loading && <p style={{ color: 'var(--mute)' }}>Buscando na OMDb…</p>}
+          {error && <p style={{ color: '#e74c3c' }}>{error}</p>}
+
+          {!loading && results.map((x) => {
+            const has = existingIds.includes(x.id)
+            const isAdding = addingId === x.id
             return (
-              <div className="row" key={x[0]}>
-                <div className="th" style={{ background: grad(x[3], x[4]) }}></div>
+              <div className="row" key={x.id}>
+                <div className="th" style={{ background: x.c }}></div>
                 <div className="i">
-                  <div>{x[1]}</div>
-                  <small>{x[2]}</small>
+                  <div>{x.t}</div>
+                  <small>{x.y}</small>
                 </div>
-                <button className="plus" disabled={has} aria-label="Adicionar" onClick={() => handleAdd(x)}>
-                  {has ? '✓' : '+'}
+                <button
+                  className="plus"
+                  disabled={has || isAdding}
+                  aria-label="Adicionar"
+                  onClick={() => handleAdd(x)}
+                >
+                  {has ? '✓' : isAdding ? '…' : '+'}
                 </button>
               </div>
             )
           })}
-          {q && results.length === 0 && (
+
+          {!loading && !error && term.trim() && results.length === 0 && (
             <p style={{ color: 'var(--mute)' }}>Nenhum resultado para essa busca.</p>
           )}
         </div>
