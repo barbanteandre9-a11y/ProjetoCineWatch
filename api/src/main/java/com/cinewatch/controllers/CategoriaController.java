@@ -40,4 +40,17 @@ public class CategoriaController {
     public ResponseEntity<List<Categoria>> listarCategoriasDoFilme(@PathVariable String imdbId) {
         return ResponseEntity.ok(categoriaRepository.findCategoriasByImdbId(imdbId));
     }
+
+    @GetMapping("/{categoriaId}/filmes")
+    public ResponseEntity<List<String>> listarFilmesDaCategoria(
+            @PathVariable Long categoriaId) {
+
+        if (!categoriaRepository.existsById(categoriaId)) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(
+                categoriaRepository.findFilmesByCategoriaId(categoriaId)
+        );
+    }
 }

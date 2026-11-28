@@ -1,7 +1,5 @@
 import { grad } from '../data/movies.js'
-
-const API_KEY = import.meta.env.VITE_OMDB_API_KEY
-const BASE_URL = 'https://www.omdbapi.com/'
+import { request } from './api.js'
 
 const DEFAULT_BG = grad('#1f2937', '#111827')
 
@@ -30,11 +28,9 @@ function parseRating(rating) {
 export async function buscarFilmesOmdb(termo) {
   if (!termo?.trim()) return []
 
-  const url = `${BASE_URL}?apikey=${API_KEY}&s=${encodeURIComponent(termo.trim())}&type=movie`
-  const res = await fetch(url)
-  if (!res.ok) throw new Error(`Erro HTTP ${res.status} na OMDb`)
-
-  const data = await res.json()
+  const data = await request(
+    `/movies/search?q=${encodeURIComponent(termo.trim())}`
+  )
   if (data.Response === 'False' || !data.Search) return []
 
   return data.Search.map((item) => ({
@@ -50,14 +46,9 @@ export async function buscarFilmesOmdb(termo) {
  * Busca os detalhes completos por imdbId e converte para o formato do CineWatch
  */
 export async function buscarDetalhesOmdb(imdbId, status = 'pendente', watchlistId = null) {
-  const url = `${BASE_URL}?apikey=${API_KEY}&i=${encodeURIComponent(imdbId)}&plot=full`
-  const res = await fetch(url)
-  if (!res.ok) throw new Error(`Erro HTTP ${res.status} na OMDb`)
-
-  const data = await res.json()
-  if (data.Response === 'False') {
-    throw new Error(data.Error || `Filme ${imdbId} não encontrado na OMDb`)
-  }
+  const data = await request(
+    `/movies/${encodeURIComponent(imdbId)}`
+  )
 
   return {
     id: data.imdbID,
@@ -79,15 +70,37 @@ export async function buscarDetalhesOmdb(imdbId, status = 'pendente', watchlistI
  * Hidrata uma lista vinda da API Spring Boot ([{ id, imdbId, status }]) com dados da OMDb
  */
 export async function hidratarWatchlist(watchlistApi = []) {
-  const filmes = await Promise.all(
-    watchlistApi.map(async (item) => {
+  if (!Array.isArray(watchlistApi)) {
+    throw new Error('Watchlist retornada em formato inválido.')
+  }
+
+  return Promise.all(
+    watchlistApi.map(async item => {
       try {
-        return await buscarDetalhesOmdb(item.imdbId, item.status, item.id)
+        return await buscarDetalhesOmdb(
+          item.imdbId,
+          item.status,
+          item.id
+        )
+
       } catch (err) {
-        console.error(err)
-        return null
+        console.error('Erro ao carregar filme:', err)
+
+        return {
+          id: item.imdbId,
+          watchlistId: item.id,
+          t: item.imdbId,
+          y: '—',
+          m: 0,
+          n: 0,
+          poster: null,
+          c: DEFAULT_BG,
+          d: 'Indisponível',
+          e: 'Indisponível',
+          s: 'Não foi possível carregar os detalhes.',
+          v: item.status === 'visto' ? 1 : 0
+        }
       }
     })
   )
-  return filmes.filter(Boolean)
 }

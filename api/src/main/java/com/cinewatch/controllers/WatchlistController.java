@@ -25,7 +25,6 @@ public class WatchlistController {
 
     @GetMapping("/usuario/{usuarioId}")
     public ResponseEntity<List<Watchlist>> listarFilmesDoUsuario(@PathVariable Long usuarioId) {
-        // Lógica para buscar todos os filmes pelo ID do utilizador
         return ResponseEntity.ok(watchlistRepository.findByUsuarioId(usuarioId));
     }
 
@@ -39,7 +38,6 @@ public class WatchlistController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> removerFilme(@PathVariable Long id) {
-        // Lógica para apagar o registro
         if(watchlistRepository.existsById(id)){
             watchlistRepository.deleteById(id);
             return ResponseEntity.noContent().build();
