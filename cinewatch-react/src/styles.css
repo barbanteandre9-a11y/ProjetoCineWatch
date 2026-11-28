@@ -1,5 +1,5 @@
 :root {
-    --bg-main: ##0f1014;
+    --bg-main: #0f1014;
     --bg-card: #1e293b;
     --bg-card-hover: #778291;
     --text-primary: #f8fafc;
@@ -7,6 +7,14 @@
     --accent: #f59e0b;
     --accent-hover: #d97706;
     --border: #334155;
+    --bg: var(--bg-main);
+    --card: var(--bg-card);
+    --panel: var(--bg-card);
+    --line: var(--border);
+    --mute: var(--text-secondary);
+    --ink: var(--text-primary);
+    --ok: #22c55e;
+    --bad: #ef4444;
     ;
     box-sizing: border-box;
     padding-top: env(safe-area-inset-top, 0px);
@@ -691,4 +699,81 @@ button {
   font-weight: 500;
   padding: 0 15px;
   border-left: 3px solid #000;
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.form .error {
+    color: #f87171;
+}
+
+.acts {
+    align-items: center;
+    justify-content: space-between;
+}
+
+.search-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.clear-search {
+    width: 38px;
+    height: 38px;
+    border: 1px solid #414141;
+    border-radius: 8px;
+    background: transparent;
+    color: #ffffff;
+    font-size: 24px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.clear-search:hover:not(:disabled) {
+    background: #333333;
+}
+
+.clear-search:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+.category-filter {
+    min-width: 180px;
+    height: 38px;
+    padding: 0 12px;
+
+    background: var(--bg-card);
+    color: var(--text-primary);
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.category-filter:hover {
+    border-color: var(--accent);
+}
+
+.category-filter:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+.category-filter option {
+    background: var(--bg-card);
+    color: var(--text-primary);
+}
+
+@media (max-width: 600px) {
+    .category-filter {
+        width: 100%;
+    }
 }
